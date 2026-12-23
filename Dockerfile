@@ -17,7 +17,7 @@ RUN set -eux \
     && echo 'Acquire::https::CaInfo "/etc/ssl/certs/ca-certificates.crt";' > /etc/apt/apt.conf.d/99cainfo \
     && echo "" > /etc/apt/sources.list \
     && echo "Types: deb deb-src\nURIs: https://deb.debian.org/debian\nSuites: testing\nComponents: main contrib non-free non-free-firmware\nEnabled: yes\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg" > /etc/apt/sources.list.d/debian.sources \
-    && echo "Package: *\nPin: release a=testing\nPin-Priority: 510" > /etc/apt/preferences.d/list
+    && echo "Package: *\nPin: release a=testing\nPin-Priority: 510" > /etc/apt/preferences.d/list \
     && apt-get update \
     && apt-get install -y ca-certificates --no-install-recommends \
     && rm -f /etc/apt/apt.conf.d/99cainfo \
