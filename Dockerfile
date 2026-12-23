@@ -15,7 +15,6 @@ RUN set -eux \
     && mkdir -p /usr/lib/ssl \
     && ln -sf /etc/ssl/certs/ca-certificates.crt /usr/lib/ssl/cert.pem \
     && echo 'Acquire::https::CaInfo "/etc/ssl/certs/ca-certificates.crt";' > /etc/apt/apt.conf.d/99cainfo \
-    && echo "Acquire::Languages { \"fr\"; \"de\"; \"ru\"; \"en\"; \"none\";};" > /etc/apt/apt.conf.d/docker-no-languages \
     && echo "" > /etc/apt/sources.list \
     && echo "Types: deb deb-src\nURIs: https://deb.debian.org/debian\nSuites: stable testing unstable\nComponents: main contrib non-free non-free-firmware\nEnabled: yes\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg" > /etc/apt/sources.list.d/debian.sources \
     && echo "Package: *\nPin: release a=testing\nPin-Priority: 510" > /etc/apt/preferences.d/list \
@@ -32,7 +31,7 @@ RUN set -eux \
 
 RUN set -eux \
     && apt-get update \
-    && apt-get install -y locales nano vim less tar wget curl pigz sed unzip iproute2 iputils-ping dnsutils bash-completion procps htop \
+    && apt-get install -y nano less tar wget curl pigz sed unzip bash-completion \
     && apt-get autoremove --purge -y \
     && apt-get clean \
     && rm -rf /var/cache/* /var/lib/apt/lists/* /var/log/* /var/tmp/* /tmp/*
