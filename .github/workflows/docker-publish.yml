@@ -7,11 +7,11 @@ name: Docker
 
 on:
   push:
-    branches: [ "testing","stable","testing-video","stable-video" ]
+    branches: [ "testing-minimal","stable-minimal","testing","stable","testing-video","stable-video" ]
     # Publish semver tags as releases.
     tags: [ 'v*.*.*' ]
   pull_request:
-    branches: [ "testing","stable","testing-video","stable-video" ]
+    branches: [ "testing-minimal","stable-minimal","testing","stable","testing-video","stable-video" ]
 
 concurrency:
   group: ${{ github.workflow }}
@@ -25,12 +25,12 @@ env:
 
 
 jobs:
-  build:
+  minimal:
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 2
       matrix:
-        branch: [ "testing","stable"]
+        branch: [testing-minimal, stable-minimal]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -39,7 +39,7 @@ jobs:
       # with sigstore/fulcio when running outside of PRs.
       id-token: write
 
-    steps:
+    steps: &publish
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
@@ -89,12 +89,13 @@ jobs:
         uses: docker/build-push-action@v5
         with:
           context: .
+          pull: true
           platforms: linux/amd64,linux/arm64
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.branch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.branch }}
 
       # Sign the resulting Docker image digest except on PRs.
       # This will only write to the public Rekor transparency log when the Docker
@@ -110,3 +111,16 @@ jobs:
         # This step uses the identity token to provision an ephemeral certificate
         # against the sigstore community Fulcio instance.
         run: echo "${TAGS}" | xargs -I {} cosign sign --yes {}@${DIGEST}
+
+  build:
+    needs: minimal
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: [testing, stable]
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps: *publish
