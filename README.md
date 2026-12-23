@@ -11,38 +11,29 @@
 
 ## Overview
 
-This repository provides a streamlined Docker base image built upon [Debian Slim](https://hub.docker.com/_/debian). It serves as a minimal yet functional foundation for your Docker projects, incorporating essential tools to enhance development efficiency.
-
-## Features
-
-- **Debian Slim Base**: Utilizes the lightweight Debian Slim variant, ensuring a smaller footprint without compromising versatility.
-
-- **Pre-installed Editors**: Includes `nano` and `vi` by default, facilitating immediate text editing capabilities within containers.
-
-## Usage
-
-To build a Docker image using this base image, create a `Dockerfile` as follows:
-
-```Dockerfile
-FROM ghcr.io/studyfranco/docker-baseimages-debian:stable
-LABEL maintainer="Your.Pseudo <you@pom.com>"
-
-RUN set -x \
-    && apt update \
-    && DEBIAN_FRONTEND=noninteractive apt-get install -y jq python3-full --no-install-recommends --fix-missing \
-    && apt dist-upgrade -y \
-    && apt autopurge -yy \
-    && apt clean autoclean -y \
-    && rm -rf /var/cache/* /var/lib/apt/lists/* /var/log/* /var/tmp/* /tmp/*
-```
-
-Replace `stable` with the desired branch or tag as needed.
+Each branch builds the matching GHCR tag for amd64 and arm64. Use a minimal
+image for CI or a service with its own package list. Use the full image when
+you need additional tools or the existing multi-suite APT preferences.
 
 ## Branches and Tags
 
-- **Stable**: Represents the most reliable and tested version of the base image.
+| Branch | Parent | Contents |
+| --- | --- | --- |
+| stable-minimal | debian:stable-slim | CA certificates, UTF-8 and Debian stable sources |
+| testing-minimal | debian:testing-slim | CA certificates, UTF-8 and Debian testing sources |
+| stable | stable-minimal | Stable-first APT preferences, editors and diagnostics |
+| testing | testing-minimal | Testing-first APT preferences and a smaller interactive toolset |
+| stable-video | stable | Media tools |
+| testing-video | testing | Media tools |
 
-- **Testing**: Contains the latest features and updates that are under evaluation.
+## Usage
+
+```Dockerfile
+FROM ghcr.io/studyfranco/docker-baseimages-debian:testing-minimal
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends jq \
+    && rm -rf /var/lib/apt/lists/*
+```
 
 ## Contributing
 
