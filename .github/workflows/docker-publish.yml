@@ -41,6 +41,7 @@ jobs:
 
     steps: &publish
       - name: Checkout repository
+        id: checkout
         uses: actions/checkout@v6
         with:
           ref: ${{ matrix.branch }}
@@ -93,7 +94,9 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          labels: |
+            ${{ steps.meta.outputs.labels }}
+            org.opencontainers.image.revision=${{ steps.checkout.outputs.commit }}
           cache-from: type=gha,scope=${{ matrix.branch }}
           cache-to: type=gha,mode=max,scope=${{ matrix.branch }}
 
