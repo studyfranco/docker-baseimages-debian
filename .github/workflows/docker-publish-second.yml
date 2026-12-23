@@ -11,6 +11,7 @@ on:
     types:
       - completed
 
+# Pushing several branches at once runs the chain only once
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: true
@@ -24,13 +25,14 @@ env:
 
 jobs:
   build:
+    # Only after a successful build that was not a pull request (workflow_run always has push rights)
     if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request' }}
-
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 2
       matrix:
-        branch: [ "testing-video","stable-video" ]
+        # Images built on *-minimal
+        branch: [ "testing", "stable" ]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -53,6 +55,10 @@ jobs:
         uses: sigstore/cosign-installer@v3.5.0
         with:
           cosign-release: 'v2.2.4'
+
+      # Set up QEMU for multi-architecture emulation (amd64, arm64)
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
 
       # Set up BuildKit Docker container builder to be able to build
       # multi-platform images and export cache
@@ -87,13 +93,14 @@ jobs:
         with:
           context: .
           pull: true
+          platforms: linux/amd64,linux/arm64
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: |
             ${{ steps.meta.outputs.labels }}
             org.opencontainers.image.revision=${{ steps.checkout.outputs.commit }}
           cache-from: type=gha,scope=${{ matrix.branch }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.branch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.branch }},ignore-error=true
 
       # Sign the resulting Docker image digest except on PRs.
       # This will only write to the public Rekor transparency log when the Docker
