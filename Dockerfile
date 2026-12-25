@@ -29,7 +29,7 @@ RUN set -eux \
 
 RUN set -eux \
     && apt-get update \
-    && apt-get install -y tar sed \
+    && apt-get install -y tar sed curl \
     && apt-get autoremove --purge -y \
     && apt-get clean \
     && rm -rf /var/cache/* /var/lib/apt/lists/* /var/log/* /var/tmp/* /tmp/*
